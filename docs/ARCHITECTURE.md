@@ -194,7 +194,7 @@ Commands (`invoke` names, snake_case; argument keys camelCase):
 | `pin_clip` | `clipId, pinboardId` | `void` |
 | `unpin_clip` | `clipId, pinboardId` | `void` |
 | `get_settings` | — | `Settings` |
-| `save_settings` | `settings: Settings` | `void` — turning `linkPreviews` off deletes every cached preview (then `clips-changed` `updated`); turning it on wakes the preview workers; `checkForUpdates` starts or stops the automatic update checks; `openAtLogin` is left as it is |
+| `save_settings` | `settings: Settings` | `void` — turning `linkPreviews` off deletes every cached preview (then `clips-changed` `updated`); turning it on wakes the preview workers; `checkForUpdates` starts or stops the automatic update checks; `showMenuBarIcon` shows or hides the menu bar icon; `openAtLogin` is left as it is |
 | `set_capture_paused` | `paused: boolean` | `void` |
 | `get_login_item` | — | `LoginItem` — "open at login" as the system has it (`enabled`, `requiresApproval`, `unavailable`: `dev`, `macos` or `location`); also stored as the setting |
 | `set_open_at_login` | `enabled: boolean` | `LoginItem` — registers or unregisters the login item; rejects when it is unavailable or macOS refuses |
@@ -297,7 +297,7 @@ Events emitted by Rust:
   shelf's More menu and Cmd/Ctrl+, in the shelf. Satchel stays an agent app
   while it is open too (no Dock icon, not in Cmd+Tab, no menu bar of its
   own: like most menu bar apps, its window is reached from the menu bar
-  icon); opening it activates Satchel (needed for a normal window to take
+  icon, or the shelf when that icon is hidden); opening it activates Satchel (needed for a normal window to take
   keyboard input, and the app menu's key equivalents such as Cmd+W, Cmd+Q
   and the Edit shortcuts still work); on close, focus goes back to the app
   that was in front when it opened, unless the user has already switched
@@ -334,6 +334,16 @@ Events emitted by Rust:
   menu starts with "Update to Satchel <version>…" (then "Downloading
   Satchel <version>… 42%" or "Installing…", disabled, while it runs) and the
   icon carries a dot (see "Updates"). Satchel Dev has no update items.
+  "Show icon in menu bar" (`Settings.show_menu_bar_icon`, stored as
+  `show_menu_bar_icon`; on by default, missing means on) hides it. On macOS
+  that hides the same `NSStatusItem` (`isVisible`, in
+  `platform/macos_tray.rs`), never removes it: the tray's own `set_visible`
+  makes a new item, which would leave the animation drawing on a gone
+  button. Off at launch, it is hidden in the same main thread turn that
+  creates it, so it never shows. Applied on Save (`settings_changed`). With
+  it hidden, the shelf opens with its shortcut or by opening the app again
+  (`instance.rs`), and Settings from the shelf's More menu or Cmd/Ctrl+,;
+  a hidden icon does not animate.
 - Agent app (`instance.rs`): no Dock icon and no app switcher entry, ever.
   `LSUIElement` in `src-tauri/Info.plist` (merged into both Satchel and
   Satchel Dev by `bundle.macOS.infoPlist`; `pnpm release` refuses a build
@@ -382,8 +392,8 @@ Events emitted by Rust:
   disabled and says why, and a copy moved to Applications later registers
   at its first launch there. Satchel Dev never registers (its identifier is
   its own, so it could not register the installed Satchel anyway). Launched
-  at login, Satchel does what it does at any launch: menu bar icon only, no
-  window, no Dock icon, no focus change.
+  at login, Satchel does what it does at any launch: menu bar icon only
+  (none if it is turned off), no window, no Dock icon, no focus change.
 - Menu bar icon animation (`tray_anim.rs`, `platform/macos_tray.rs`): when
   capture stores a clip, new or a re-copy bumped to the top
   (`EventSink::clip_saved`; not for refused, paused, skipped, too-large or

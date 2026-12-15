@@ -36,6 +36,7 @@ pub fn sample_settings() -> Settings {
         paste_plain_text: false,
         link_previews: false,
         check_for_updates: false,
+        show_menu_bar_icon: true,
         open_at_login: None,
     }
 }

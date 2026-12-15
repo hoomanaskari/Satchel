@@ -20,6 +20,7 @@ const base: Settings = {
   pastePlainText: false,
   linkPreviews: false,
   checkForUpdates: true,
+  showMenuBarIcon: true,
   openAtLogin: true,
 };
 

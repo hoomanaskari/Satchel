@@ -93,6 +93,7 @@
         draft.pastePlainText !== settings.pastePlainText ||
         draft.linkPreviews !== settings.linkPreviews ||
         draft.checkForUpdates !== settings.checkForUpdates ||
+        draft.showMenuBarIcon !== settings.showMenuBarIcon ||
         draft.shelfShortcut !== settings.shelfShortcut ||
         draft.excludedAppIds.join("\n") !== settings.excludedAppIds.join("\n")),
   );
@@ -285,6 +286,14 @@
         {:else}
           <p class="muted">Loading…</p>
         {/if}
+        <label class="check">
+          <input type="checkbox" bind:checked={draft.showMenuBarIcon} aria-describedby="menu-bar-icon-hint" />
+          Show icon in menu bar
+        </label>
+        <p class="muted" id="menu-bar-icon-hint">
+          When off, open {APP_NAME} with {formatAccelerator(draft.shelfShortcut, isMac)} or by opening the app again; Settings
+          is in the shelf’s menu ({isMac ? "⌘," : "Ctrl+,"}).
+        </p>
       </fieldset>
 
       <fieldset>

@@ -52,7 +52,8 @@ use crate::storage::{ClipStore, SharedStore};
 
 const DB_FILE: &str = "satchel.sqlite3";
 
-/// Emits IPC events and keeps the tray's pause check mark in sync.
+/// Emits IPC events and keeps the tray's pause check mark and visibility in
+/// sync.
 struct TauriEvents<R: Runtime> {
     app: AppHandle<R>,
 }
@@ -72,6 +73,7 @@ impl<R: Runtime> EventSink for TauriEvents<R> {
         if let Some(updates) = self.app.try_state::<Arc<updates::Updates>>() {
             updates.set_auto(settings.check_for_updates);
         }
+        tray::set_visible(&self.app, settings.show_menu_bar_icon);
     }
     fn capture_skipped(&self, kind: ClipKind, limit_bytes: u64) {
         let _ = self.app.emit(events::CAPTURE_SKIPPED, CaptureSkipped { kind, limit_bytes });
@@ -218,7 +220,7 @@ fn setup<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::error::Error
     );
     app.manage(updates.clone());
 
-    tray::create(app, settings.capture_paused, supported)?;
+    tray::create(app, settings.capture_paused, supported, settings.show_menu_bar_icon)?;
 
     if shortcuts.register(&settings.shelf_shortcut).is_err() {
         let fallback = app_identity::default_shortcut();

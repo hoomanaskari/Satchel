@@ -668,6 +668,7 @@ impl Store {
                 ("paste_plain_text", Value::Integer(v)) => s.paste_plain_text = v != 0,
                 ("link_previews", Value::Integer(v)) => s.link_previews = v != 0,
                 ("check_for_updates", Value::Integer(v)) => s.check_for_updates = v != 0,
+                ("show_menu_bar_icon", Value::Integer(v)) => s.show_menu_bar_icon = v != 0,
                 ("open_at_login", Value::Integer(v)) => s.open_at_login = Some(v != 0),
                 ("shelf_shortcut", Value::Text(v)) => s.shelf_shortcut = v,
                 ("excluded_app_ids", Value::Integer(_)) => has_exclusions = true,
@@ -709,6 +710,7 @@ impl Store {
             put.execute(params!["paste_plain_text", settings.paste_plain_text])?;
             put.execute(params!["link_previews", settings.link_previews])?;
             put.execute(params!["check_for_updates", settings.check_for_updates])?;
+            put.execute(params!["show_menu_bar_icon", settings.show_menu_bar_icon])?;
             put.execute(params!["shelf_shortcut", settings.shelf_shortcut])?;
             put.execute(params![
                 "excluded_app_ids",

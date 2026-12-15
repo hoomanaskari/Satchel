@@ -3,6 +3,12 @@
 //! carries a dot and "Update to Satchel <version>…" heads the menu.
 //! Satchel Dev says its own name, tints the icon blue and has no update
 //! items.
+//!
+//! The icon can be hidden ("Show icon in menu bar", `show_menu_bar_icon`).
+//! Satchel is then reached with the shelf shortcut or by opening the app
+//! again (see `instance`), and Settings from the shelf's menu. Hidden, the
+//! status item and its menu still exist, so showing it again brings back
+//! the badge and pause check mark as they are.
 
 use std::sync::{Arc, Mutex};
 
@@ -121,7 +127,9 @@ pub fn failure_popup(name: &str, version: &str, during: crate::updates::Failure)
     Popup::ok(format!("{name} {version} was not installed"), message)
 }
 
-pub fn create<R: Runtime>(app: &AppHandle<R>, paused: bool, updates: bool) -> tauri::Result<()> {
+/// Builds the tray. With `visible` false it is hidden before it is ever
+/// drawn (setup runs on the main thread, and so does this).
+pub fn create<R: Runtime>(app: &AppHandle<R>, paused: bool, updates: bool, visible: bool) -> tauri::Result<()> {
     let name = crate::app_identity::name();
     let show = MenuItem::with_id(app, ID_SHOW, format!("Show {name}"), true, None::<&str>)?;
     let settings = MenuItem::with_id(app, ID_SETTINGS, "Settings…", true, None::<&str>)?;
@@ -156,17 +164,31 @@ pub fn create<R: Runtime>(app: &AppHandle<R>, paused: bool, updates: bool) -> ta
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| handle_menu(app, event.id().as_ref()))
         .build(app)?;
-    // The animation drives the native status item directly (see
-    // `platform::macos_tray`). Setup runs on the main thread.
+    // The animation and visibility drive the native status item directly
+    // (see `platform::macos_tray`). Setup runs on the main thread.
     #[cfg(target_os = "macos")]
-    let _ = tray.with_inner_tray_icon(|inner| {
+    let _ = tray.with_inner_tray_icon(move |inner| {
         if let (Some(item), Some(mtm)) = (inner.ns_status_item(), objc2::MainThreadMarker::new()) {
-            crate::platform::macos_tray::install(mtm, &item);
+            crate::platform::macos_tray::install(mtm, &item, visible);
         }
     });
     #[cfg(not(target_os = "macos"))]
-    let _ = tray;
+    if !visible {
+        tray.set_visible(false)?;
+    }
     Ok(())
+}
+
+/// Shows or hides the menu bar icon ("Show icon in menu bar"), on the main
+/// thread. Called whenever settings change; does nothing when it already
+/// matches.
+pub fn set_visible<R: Runtime>(app: &AppHandle<R>, visible: bool) {
+    #[cfg(target_os = "macos")]
+    let _ = app.run_on_main_thread(move || crate::platform::tray_set_visible(visible));
+    #[cfg(not(target_os = "macos"))]
+    if let Some(tray) = app.tray_by_id("satchel") {
+        let _ = tray.set_visible(visible);
+    }
 }
 
 /// One "clip saved" hop to the main thread at a time.

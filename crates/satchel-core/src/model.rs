@@ -202,6 +202,11 @@ pub struct Settings {
     /// default, including for settings saved before it existed. Off: no
     /// background request at all; "Check for Updates…" still works.
     pub check_for_updates: bool,
+    /// Show Satchel's icon in the menu bar (the tray). On by default,
+    /// including for settings saved before it existed. Off: the shelf still
+    /// opens with its shortcut or by opening the app again, and Settings
+    /// from the shelf's menu.
+    pub show_menu_bar_icon: bool,
     /// Open Satchel at login (a login item, macOS 13+, the installed app in
     /// a stable location only). `None`: not decided yet, which means on: the
     /// first launch that can register does so, then stores the result,
@@ -225,6 +230,7 @@ impl Default for Settings {
             paste_plain_text: false,
             link_previews: true,
             check_for_updates: true,
+            show_menu_bar_icon: true,
             open_at_login: None,
         }
     }

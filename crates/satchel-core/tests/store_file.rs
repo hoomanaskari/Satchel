@@ -324,6 +324,7 @@ fn version_2_databases_gain_link_previews_with_the_setting_on() {
             DELETE FROM settings WHERE key = 'check_for_updates';
             DELETE FROM settings WHERE key = 'open_at_login';
             DELETE FROM settings WHERE key = 'paste_plain_text';
+            DELETE FROM settings WHERE key = 'show_menu_bar_icon';
             PRAGMA user_version = 2;
             "),
         )
@@ -336,6 +337,7 @@ fn version_2_databases_gain_link_previews_with_the_setting_on() {
     assert!(settings.check_for_updates, "settings saved before update checks existed read as on");
     assert_eq!(settings.open_at_login, None, "settings saved before open at login existed are undecided (on)");
     assert!(!settings.paste_plain_text, "settings saved before the paste format existed keep formatting");
+    assert!(settings.show_menu_bar_icon, "settings saved before the menu bar option existed show the icon");
     let old = s.list(&Query::default()).unwrap();
     assert_eq!(old.len(), 2);
     assert!(old.iter().all(|c| c.link_preview.is_none()));

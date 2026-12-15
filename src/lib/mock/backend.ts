@@ -232,6 +232,7 @@ function defaultSettings(): Settings {
     // On by default, as in the app.
     linkPreviews: true,
     checkForUpdates: true,
+    showMenuBarIcon: true,
     // Undecided (on) until the first launch registers.
     openAtLogin: null,
   };

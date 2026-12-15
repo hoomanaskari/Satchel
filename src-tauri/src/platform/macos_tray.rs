@@ -10,6 +10,11 @@
 //! never slows the animation down; nothing is cached between animations.
 //! Every image is 18 pt square like the resting icon, so the status item's
 //! width never changes.
+//!
+//! "Show icon in menu bar" hides this same status item (`isVisible`) rather
+//! than removing it, as the tray's own `set_visible` would: that makes a new
+//! status item and button, which this module would no longer be drawing on.
+//! A hidden icon does not animate.
 
 use std::cell::RefCell;
 use std::ptr::NonNull;
@@ -32,6 +37,7 @@ const PIXELS: [u32; 2] = [18, 36];
 const FRAME_SECONDS: f64 = 1.0 / 60.0;
 
 struct State {
+    item: Retained<NSStatusItem>,
     button: Retained<NSStatusBarButton>,
     /// The resting icon, with the badge when `badge` is set.
     rest: Retained<NSImage>,
@@ -82,12 +88,34 @@ fn image(pose: &Pose, badge: bool) -> Option<Retained<NSImage>> {
 
 /// Takes over the status item's image: shows the resting icon (with a 1x
 /// bitmap, sharper on non-Retina displays than the tray's single 2x one)
-/// and remembers the button for the animation.
-pub fn install(mtm: MainThreadMarker, item: &NSStatusItem) {
+/// and remembers the item and its button for the animation. With `visible`
+/// false the item is hidden at once, in the same main thread turn that made
+/// it, so it never appears.
+pub fn install(mtm: MainThreadMarker, item: &Retained<NSStatusItem>, visible: bool) {
+    item.setVisible(visible);
     let (Some(button), Some(rest)) = (item.button(mtm), image(&Pose::REST, false)) else { return };
     button.setImage(Some(&rest));
     STATE.with_borrow_mut(|state| {
-        *state = Some(State { button, rest, badge: false, animator: Animator::default(), timer: None });
+        *state = Some(State {
+            item: item.clone(),
+            button,
+            rest,
+            badge: false,
+            animator: Animator::default(),
+            timer: None,
+        });
+    });
+}
+
+/// Shows or hides the menu bar icon, keeping the status item, its button,
+/// menu, badge and pause check mark as they are.
+pub fn set_visible(_mtm: MainThreadMarker, on: bool) {
+    STATE.with_borrow(|state| {
+        if let Some(s) = state.as_ref()
+            && s.item.isVisible() != on
+        {
+            s.item.setVisible(on);
+        }
     });
 }
 
@@ -119,7 +147,7 @@ pub fn clip_saved(_mtm: MainThreadMarker) {
         return;
     }
     let start = STATE.with_borrow_mut(|state| {
-        state.as_mut().is_some_and(|s| s.animator.trigger(now()))
+        state.as_mut().is_some_and(|s| s.item.isVisible() && s.animator.trigger(now()))
     });
     if start {
         start_timer();

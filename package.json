@@ -1,6 +1,6 @@
 {
   "name": "satchel",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Open source cross-platform clipboard manager",
   "type": "module",
   "scripts": {

@@ -803,6 +803,7 @@ fn settings_default_until_saved_then_round_trip() {
         paste_plain_text: true,
         link_previews: true,
         check_for_updates: false,
+        show_menu_bar_icon: false,
         open_at_login: None,
     };
     s.save_settings(&custom).unwrap();
@@ -835,6 +836,17 @@ fn update_checks_are_on_by_default_and_round_trip() {
     s.save_settings(&Settings { check_for_updates: false, ..Settings::default() }).unwrap();
     assert!(!s.settings().unwrap().check_for_updates);
     // Settings saved without the field (Satchel 0.1.0): see store_file.rs.
+}
+
+#[test]
+fn menu_bar_icon_is_shown_by_default_and_round_trips() {
+    assert!(Settings::default().show_menu_bar_icon);
+    let mut s = store();
+    s.save_settings(&Settings { show_menu_bar_icon: false, ..Settings::default() }).unwrap();
+    assert!(!s.settings().unwrap().show_menu_bar_icon);
+    s.save_settings(&Settings { show_menu_bar_icon: true, ..Settings::default() }).unwrap();
+    assert!(s.settings().unwrap().show_menu_bar_icon);
+    // Settings saved without the field (Satchel 0.1.5 and earlier): see store_file.rs.
 }
 
 #[test]

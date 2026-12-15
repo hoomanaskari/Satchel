@@ -81,6 +81,15 @@ pub fn tray_set_badge(on: bool) {
     let _ = on;
 }
 
+/// Shows or hides the menu bar icon (see `macos_tray`). Main thread only;
+/// macOS only: elsewhere `tray::set_visible` uses the tray's own call.
+#[cfg(target_os = "macos")]
+pub fn tray_set_visible(on: bool) {
+    if let Some(mtm) = objc2::MainThreadMarker::new() {
+        macos_tray::set_visible(mtm, on);
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FrontApp {
     pub pid: i32,

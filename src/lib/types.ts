@@ -104,6 +104,12 @@ export interface Settings {
    */
   checkForUpdates: boolean;
   /**
+   * Show Satchel's icon in the menu bar. On by default. Off: the shelf opens
+   * with its shortcut or by opening the app again; Settings is in the
+   * shelf's menu.
+   */
+  showMenuBarIcon: boolean;
+  /**
    * Open at login, as last known (null: not decided yet, which means on).
    * Changed only through `set_open_at_login`; saving the form leaves it as
    * it is. Settings shows the system's state (`get_login_item`).

@@ -27,6 +27,7 @@ const settings: Settings = {
   pastePlainText: false,
   linkPreviews: false,
   checkForUpdates: true,
+  showMenuBarIcon: true,
   openAtLogin: null,
 };
 
