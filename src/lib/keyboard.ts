@@ -41,6 +41,7 @@ export type KeyAction =
   | { type: "close" }
   | { type: "focusSearch" }
   | { type: "settings" }
+  | { type: "quit" }
   | { type: "typeToSearch" };
 
 function digit(e: KeyInput): number | null {
@@ -76,6 +77,8 @@ export function mapKey(e: KeyInput, ctx: KeyContext): KeyAction | null {
         return editingText || e.shiftKey ? null : { type: "selectAll" };
       case "f":
         return e.shiftKey ? null : { type: "focusSearch" };
+      case "q":
+        return e.shiftKey ? null : { type: "quit" };
     }
     return null;
   }

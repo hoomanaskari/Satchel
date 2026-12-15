@@ -25,6 +25,7 @@ const COMMANDS: &[&str] = &[
     "hide_shelf",
     "open_settings",
     "close_settings",
+    "quit",
     "open_accessibility_settings",
     "list_apps",
     "resolve_apps",

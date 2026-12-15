@@ -140,6 +140,21 @@ describe("settings", () => {
   });
 });
 
+describe("quit", () => {
+  it("Cmd+Q quits, also from the search field with text in it", () => {
+    expect(mapKey(k("q", { metaKey: true, code: "KeyQ" }), mac)).toEqual({ type: "quit" });
+    expect(mapKey(k("q", { ctrlKey: true, code: "KeyQ" }), win)).toEqual({ type: "quit" });
+    const typing: KeyContext = { ...mac, focus: "search", searchEmpty: false };
+    expect(mapKey(k("q", { metaKey: true, code: "KeyQ" }), typing)).toEqual({ type: "quit" });
+  });
+
+  it("leaves Shift+Cmd+Q (log out) and a plain Q alone", () => {
+    expect(mapKey(k("Q", { metaKey: true, shiftKey: true, code: "KeyQ" }), mac)).toBeNull();
+    expect(mapKey(k("q", { ctrlKey: true, code: "KeyQ" }), mac)).toBeNull();
+    expect(mapKey(k("q", { code: "KeyQ" }), { ...mac, focus: "search" })).toBeNull();
+  });
+});
+
 describe("onControl only applies outside text fields", () => {
   it("still pastes and previews from the search field", () => {
     const ctx: KeyContext = { ...mac, focus: "search", onControl: true };

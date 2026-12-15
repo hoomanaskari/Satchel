@@ -9,6 +9,7 @@
   import PinboardTabs from "$lib/components/PinboardTabs.svelte";
   import PreviewPanel from "$lib/components/PreviewPanel.svelte";
   import { safeHexColor } from "$lib/format";
+  import { APP_NAME } from "$lib/app-name";
   import { api } from "$lib/ipc";
   import { mapKey, type KeyContext } from "$lib/keyboard";
   import { isMac, modLabel, shelfBackground } from "$lib/platform";
@@ -208,6 +209,8 @@
         action: () => void shelf.setPaused(!(shelf.settings?.capturePaused ?? false)),
       },
       { label: "Settings…", hint: `${modLabel},`, action: () => void shelf.openSettings() },
+      { separator: true },
+      { label: `Quit ${APP_NAME}`, hint: `${modLabel}Q`, action: () => void shelf.quit() },
     );
     menu = { items, x: r.right - 240, y: r.bottom + 6, label: "More options" };
   }

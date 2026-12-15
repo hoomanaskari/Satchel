@@ -197,6 +197,8 @@ export interface Commands {
   open_accessibility_settings: { args: undefined; ret: void };
   /** Closes the settings window (called from inside it). */
   close_settings: { args: undefined; ret: void };
+  /** Quits the app (the shelf's More menu and Cmd/Ctrl+Q). It exits, so the call may never settle. */
+  quit: { args: undefined; ret: void };
   /** Installed and running apps, one per id, sorted by name (settings window only). */
   list_apps: { args: undefined; ret: AppInfo[] };
   /** The installed app for each id, in order; null when it is not on this machine. */

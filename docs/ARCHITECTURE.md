@@ -201,6 +201,7 @@ Commands (`invoke` names, snake_case; argument keys camelCase):
 | `hide_shelf` | — | `void` |
 | `open_settings` | — | `void` — hides the shelf (focus is not handed back) and opens or focuses the settings window |
 | `close_settings` | — | `void` — closes the settings window (Escape / Cmd+W inside it) |
+| `quit` | — | `void` — quits Satchel as the tray's Quit does (`app.exit(0)`), for the shelf's More menu and Cmd/Ctrl+Q; the process may exit before the call answers |
 | `list_apps` | — | `AppInfo[]` (`{ id, name, running }`) — installed apps (macOS: `.app` bundles in `/Applications`, `/System/Applications`, `/System/Library/CoreServices/Applications`, `~/Applications`, one sub-folder deep) merged with running regular apps, one per id (case-insensitive), sorted by name |
 | `resolve_apps` | `ids: string[]` | `(AppInfo \| null)[]` — the installed app for each id (Launch Services), in order; `null` when not on this machine |
 | `get_app_icon` | `id` | raw PNG bytes (`ArrayBuffer`, 64 px square); `not found` when not installed. Rendered once and cached in Rust until the settings window closes. Used by the settings window's app list and by the shelf's cards (the clip's `sourceApp.id`) |
@@ -303,7 +304,7 @@ Events emitted by Rust:
   that was in front when it opened, unless the user has already switched
   elsewhere. Closing it never quits Satchel.
 - Capabilities: `shelf` may use the clip, pinboard and paste commands plus
-  `get_settings`, `set_capture_paused`, `hide_shelf`, `open_settings`,
+  `get_settings`, `set_capture_paused`, `hide_shelf`, `open_settings`, `quit`,
   `open_accessibility_settings`, `get_app_icon` (icons only: it cannot
   list or choose apps) and `get_link_image` (cached bytes only);
   `settings` may use only `get_settings`, `save_settings`,
@@ -342,7 +343,8 @@ Events emitted by Rust:
   button. Off at launch, it is hidden in the same main thread turn that
   creates it, so it never shows. Applied on Save (`settings_changed`). With
   it hidden, the shelf opens with its shortcut or by opening the app again
-  (`instance.rs`), and Settings from the shelf's More menu or Cmd/Ctrl+,;
+  (`instance.rs`), Settings from the shelf's More menu or Cmd/Ctrl+, and
+  Quit from the same menu or Cmd/Ctrl+Q;
   a hidden icon does not animate.
 - Agent app (`instance.rs`): no Dock icon and no app switcher entry, ever.
   `LSUIElement` in `src-tauri/Info.plist` (merged into both Satchel and
@@ -426,7 +428,8 @@ Events emitted by Rust:
   the other text format (plain text, or formatted when "Paste text as" is
   Plain text; see "Paste formats"); Cmd/Ctrl+1…9 pastes the nth visible clip; Cmd/Ctrl+C copies
   without pasting; Cmd/Ctrl+P pins; Cmd/Ctrl+Backspace deletes; Space toggles
-  a larger preview; Shift/Cmd-click multi-selects; Escape closes.
+  a larger preview; Shift/Cmd-click multi-selects; Escape closes;
+  Cmd/Ctrl+, opens Settings; Cmd/Ctrl+Q quits Satchel.
 - Cards show the source app (its real icon and name), kind, relative time,
   and a preview by kind (text, link, code in monospace, color swatch, image
   thumbnail with its pixel size and file size, file names). A link with a

@@ -395,6 +395,13 @@ pub fn close_settings(ctx: Ctxs<'_>) {
     api::close_settings(&ctx);
 }
 
+/// Quits Satchel, like the tray's Quit (the shelf's More menu and
+/// Cmd/Ctrl+Q, so it can quit with the menu bar icon hidden).
+#[tauri::command(async)]
+pub fn quit(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
 #[tauri::command]
 pub async fn list_apps(ctx: Ctxs<'_>) -> CmdResult<Vec<AppInfo>> {
     blocking(&ctx, |c| Ok(api::list_apps(c))).await

@@ -57,6 +57,7 @@ describe("commands", () => {
     ["hideShelf", () => ipc.hideShelf(), "hide_shelf", undefined],
     ["openSettings", () => ipc.openSettings(), "open_settings", undefined],
     ["closeSettings", () => ipc.closeSettings(), "close_settings", undefined],
+    ["quit", () => ipc.quit(), "quit", undefined],
     ["openAccessibilitySettings", () => ipc.openAccessibilitySettings(), "open_accessibility_settings", undefined],
     ["listApps", () => ipc.listApps(), "list_apps", undefined],
     ["resolveApps", () => ipc.resolveApps(["com.apple.Notes"]), "resolve_apps", { ids: ["com.apple.Notes"] }],

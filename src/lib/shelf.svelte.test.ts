@@ -665,6 +665,16 @@ describe("keyboard dispatch", () => {
     expect(cmds().at(-1)).toBe("open_settings");
     expect(cmds()).not.toContain("hide_shelf");
   });
+
+  it("Cmd+Q quits, without hiding the shelf or pasting first", async () => {
+    vi.useFakeTimers();
+    shelf.setText("abc");
+    await expect(shelf.run({ type: "quit" })).resolves.toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+    expect(cmds().at(-1)).toBe("quit");
+    expect(cmds()).not.toContain("hide_shelf");
+  });
 });
 
 describe("paused indicator", () => {

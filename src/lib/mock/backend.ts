@@ -466,6 +466,8 @@ export function createMockBackend(opts: MockOptions = {}): MockBackend {
     // There is no second window in a plain browser; open /settings by hand.
     open_settings: () => undefined,
     close_settings: () => undefined,
+    // A browser tab cannot quit itself.
+    quit: () => undefined,
     open_accessibility_settings: () => undefined,
     list_apps: () => {
       const seen = new Set<string>();

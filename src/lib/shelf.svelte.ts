@@ -677,6 +677,12 @@ export class Shelf {
     this.afterHide();
   }
 
+  /** Quits Satchel: the way out when its menu bar icon is hidden. */
+  async quit(): Promise<void> {
+    this.search.cancel();
+    await this.attempt(() => this.api.quit());
+  }
+
   // ---- events ----
 
   private async onClipsChanged(p: ClipsChanged): Promise<void> {
@@ -750,6 +756,9 @@ export class Shelf {
         return true;
       case "settings":
         await this.openSettings();
+        return true;
+      case "quit":
+        await this.quit();
         return true;
       case "typeToSearch":
         return false;

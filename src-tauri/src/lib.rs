@@ -299,6 +299,7 @@ pub fn run() {
             commands::hide_shelf,
             commands::open_settings,
             commands::close_settings,
+            commands::quit,
             commands::list_apps,
             commands::resolve_apps,
             commands::get_app_icon,

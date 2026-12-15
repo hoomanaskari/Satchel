@@ -6,9 +6,10 @@
 //!
 //! The icon can be hidden ("Show icon in menu bar", `show_menu_bar_icon`).
 //! Satchel is then reached with the shelf shortcut or by opening the app
-//! again (see `instance`), and Settings from the shelf's menu. Hidden, the
-//! status item and its menu still exist, so showing it again brings back
-//! the badge and pause check mark as they are.
+//! again (see `instance`), and Settings and Quit from the shelf's menu (or
+//! Cmd+, and Cmd+Q in the shelf). Hidden, the status item and its menu
+//! still exist, so showing it again brings back the badge and pause check
+//! mark as they are.
 
 use std::sync::{Arc, Mutex};
 

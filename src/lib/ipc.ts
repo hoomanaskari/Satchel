@@ -130,6 +130,7 @@ export const setOpenAtLogin = (enabled: boolean): Promise<LoginItem> => call("se
 export const hideShelf = (): Promise<void> => call("hide_shelf");
 export const openSettings = (): Promise<void> => call("open_settings");
 export const closeSettings = (): Promise<void> => call("close_settings");
+export const quit = (): Promise<void> => call("quit");
 export const openAccessibilitySettings = (): Promise<void> => call("open_accessibility_settings");
 export const listApps = (): Promise<AppInfo[]> => call("list_apps");
 export const resolveApps = (ids: string[]): Promise<(AppInfo | null)[]> => call("resolve_apps", { ids });
@@ -178,6 +179,7 @@ export const api = {
   hideShelf,
   openSettings,
   closeSettings,
+  quit,
   openAccessibilitySettings,
   listApps,
   resolveApps,
