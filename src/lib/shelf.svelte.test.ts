@@ -549,13 +549,32 @@ describe("events", () => {
     expect(mock.log.slice(before).map((l) => l.cmd)).toEqual(["delete_clip"]);
   });
 
+  it("keeps the search and refreshes matching clips after a double-click paste and reopen", async () => {
+    vi.useFakeTimers();
+    shelf.setText("nspasteboard");
+    await vi.advanceTimersByTimeAsync(40);
+    vi.useRealTimers();
+    const id = shelf.clips[0].id;
+    shelf.select(id, "single");
+    await shelf.paste(false);
+    expect(lastOf("paste_clip")!.args).toMatchObject({ id });
+
+    shelf.setVisible(false);
+    mock.simulateCopy("nspasteboard example");
+    mock.simulateCopy("unrelated");
+    mock.show();
+    await flush();
+    expect(shelf.text).toBe("nspasteboard");
+    expect(shelf.clips[0].preview).toBe("nspasteboard example");
+    expect(shelf.clips.some((clip) => clip.preview === "unrelated")).toBe(false);
+  });
+
   it("does no work while hidden, and reloads when shown", async () => {
     shelf.setVisible(false);
     const before = mock.log.length;
     mock.simulateCopy("while hidden");
     await flush();
     expect(mock.log.length).toBe(before);
-    await shelf.setText("abc");
     shelf.select(shelf.clips[2].id, "single");
     mock.show();
     await flush();

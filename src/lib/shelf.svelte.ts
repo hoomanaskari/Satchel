@@ -272,7 +272,6 @@ export class Shelf {
   async onShown(): Promise<void> {
     this.visible = true;
     this.search.cancel();
-    this.text = "";
     this.previewOpen = false;
     this.preview = null;
     this.flash = null;

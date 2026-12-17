@@ -220,7 +220,7 @@ Events emitted by Rust:
 |---|---|---|
 | `clips-changed` | `{ reason: "inserted" \| "bumped" \| "deleted" \| "cleared" \| "updated", id?: number }` | history changed (`updated` with an id also when a link preview arrives) |
 | `pinboards-changed` | — | pinboards or membership changed |
-| `shelf-shown` | — | the shelf was just shown; UI resets search, selects the first clip and focuses the search field |
+| `shelf-shown` | — | the shelf was just shown; UI keeps the search, selects the first matching clip and focuses the search field |
 | `settings-changed` | `Settings` | settings saved (sent to every window: the shelf picks up changes made in the settings window) |
 | `capture-skipped` | `{ kind: ClipKind, limitBytes: number }` | a copy was over a size cap and not stored (no content in the payload); the shelf shows a notice |
 | `update-status` | `UpdateStatus` | anything about updates changed (a check started or finished, an update was found, download progress at most once per percent, install, failure) |
